@@ -1,0 +1,16 @@
+lerobot_dir: ~/lerobot
+checkpoint: outputs/train/act_seed{seed}/checkpoints/last/pretrained_model
+batch_size: 10 
+glitch_seed: 1234
+modes:
+  chunk:  {flags: [], rule: null}
+  mean:   {flags: [--policy.temporal_ensemble_coeff=0.01, --policy.n_action_steps=1], rule: mean}
+  even:   {flags: [--policy.temporal_ensemble_coeff=0.01, --policy.n_action_steps=1], rule: even}
+  median: {flags: [--policy.temporal_ensemble_coeff=0.01, --policy.n_action_steps=1], rule: median}
+  oracle: {flags: [--policy.temporal_ensemble_coeff=0.01, --policy.n_action_steps=1], rule: oracle}
+stages:
+  baseline: {seeds: [1, 2, 3], modes: [even, median], durations: [0], episodes: 100, env_seed: 1000}
+  pilot:    {seeds: [1], modes: [chunk, mean, median], durations: [10, 50, 400], episodes: 50, env_seed: 2000}
+  curve:    {seeds: [1], modes: [chunk, mean, even, median], durations: [0, 5, 10, 25, 50, 100, 400], episodes: 100, env_seed: 3000, cf: true}
+  oracle:   {seeds: [1], modes: [oracle], durations: [0, 25, 50, 100], episodes: 100, env_seed: 3000, cf: true}
+  headline: {seeds: [1, 2, 3], modes: [mean, even, median], durations: [FILL_ME, FILL_ME], episodes: 150, env_seed: 5000}
