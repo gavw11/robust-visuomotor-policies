@@ -13,4 +13,4 @@ stages:
   pilot:    {seeds: [1], modes: [chunk, mean, median], durations: [10, 50, 400], episodes: 50, env_seed: 2000}
   curve:    {seeds: [1], modes: [chunk, mean, even, median], durations: [0, 5, 10, 25, 50, 100, 400], episodes: 100, env_seed: 3000, cf: true}
   oracle:   {seeds: [1], modes: [oracle], durations: [0, 25, 50, 100], episodes: 100, env_seed: 3000, cf: true}
-  headline: {seeds: [1, 2, 3], modes: [mean, even, median], durations: [FILL_ME, FILL_ME], episodes: 150, env_seed: 5000}
+  headline: {seeds: [1, 2, 3], modes: [mean, even, median, oracle], durations: [25, 50], episodes: 150, env_seed: 5000}
