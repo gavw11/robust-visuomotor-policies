@@ -153,3 +153,25 @@ check_run.py (clean, curve23): ALL CHECKS PASSED
 | 50    | pooled | 201/450 (44.7%) | 229/450 (50.9%) | 349/450 (77.6%) | 62 / 34                 | 0.0056   |
 
 oracle vs mean, pooled, Holm-corrected: p = 5.5e-7 (25 steps), p = 1.2e-34 (50 steps).
+
+
+## Dec 30: Failure analysis (headline, 50 steps, exploratory)
+450 episodes per rule. Failures by furthest stage reached.
+
+| Rule   | Never touched | Touched, not lifted | Lifted, no handoff | Total failures |
+|--------|---------------|---------------------|--------------------|----------------|
+| mean   | 124           | 37                  | 88                 | 249            |
+| even   | 122           | 37                  | 71                 | 230            |
+| median | 85            | 32                  | 104                | 221            |
+| oracle | 9             | 42                  | 50                 | 101            |
+
+Success by glitch start, only episodes that succeed with no glitch (n in brackets).
+
+| Start   | mean      | even      | median    |
+|---------|-----------|-----------|-----------|
+| 0-49    | 31% (54)  | 38% (53)  | 43% (58)  |
+| 50-99   | 8% (39)   | 18% (40)  | 39% (44)  |
+| 100-149 | 9% (44)   | 18% (44)  | 29% (45)  |
+| 150-199 | 71% (45)  | 83% (47)  | 78% (45)  |
+| 200-249 | 77% (47)  | 87% (47)  | 66% (47)  |
+| 250-350 | 95% (108) | 88% (109) | 87% (108) |
