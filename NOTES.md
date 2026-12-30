@@ -156,7 +156,7 @@ oracle vs mean, pooled, Holm-corrected: p = 5.5e-7 (25 steps), p = 1.2e-34 (50 s
 
 
 ## Dec 30: Failure analysis (headline, 50 steps, exploratory)
-450 episodes per rule. Failures by furthest stage reached.
+How far the robot got in failed episodes, with a 50-step glitch. Each rule was tested on 450 episodes (3 models x 150).
 
 | Rule   | Never touched | Touched, not lifted | Lifted, no handoff | Total failures |
 |--------|---------------|---------------------|--------------------|----------------|
@@ -165,7 +165,7 @@ oracle vs mean, pooled, Holm-corrected: p = 5.5e-7 (25 steps), p = 1.2e-34 (50 s
 | median | 85            | 32                  | 104                | 221            |
 | oracle | 9             | 42                  | 50                 | 101            |
 
-Success by glitch start, only episodes that succeed with no glitch (n in brackets).
+Success with a 50-step glitch, by when the glitch starts. Only counts episodes that succeed without a glitch. Brackets = number of episodes.
 
 | Start   | mean      | even      | median    |
 |---------|-----------|-----------|-----------|
