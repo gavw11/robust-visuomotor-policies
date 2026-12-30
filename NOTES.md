@@ -50,7 +50,7 @@ check_run.py (even, median): ALL CHECKS PASSED
 Gate 2: PASS
 
 
-## Pilot (black frames)
+## Dec 27: Pilot (black frames)
 Seed 1, 50 episodes per run, env seeds 2000-2049. Success rate (95% Wilson interval).
 
 | Mode   | 10 steps     | 50 steps     | 400 steps |
@@ -62,7 +62,7 @@ Seed 1, 50 episodes per run, env seeds 2000-2049. Success rate (95% Wilson inter
 Gate 3: PASS
 Headline durations (set 2026-12-28, before headline runs): 25, 50
 
-## Curve and oracle (black frames)
+## Dec 27: Curve and oracle (black frames)
 Seed 1, 100 episodes per run. Success rate (95% Wilson interval).
 
 | Steps | chunk        | mean         | even         | median       | oracle       |
@@ -75,7 +75,7 @@ Seed 1, 100 episodes per run. Success rate (95% Wilson interval).
 | 100   | 27% (19-36%) | 30% (22-40%) | 24% (17-33%) | 16% (10-24%) | 49% (39-59%) |
 | 400   | 0% (0-4%)    | 0% (0-4%)    | 0% (0-4%)    | 0% (0-4%)    | not run      |
 
-## Headline (black frames)
+## Dec 28: Headline (black frames)
 150 episodes per run, env seeds 5000-5149. Success rate (95% Wilson interval).
 
 25 steps:
@@ -99,7 +99,7 @@ Seed 1, 100 episodes per run. Success rate (95% Wilson interval).
 check_run.py (curve, oracle, headline): ALL CHECKS PASSED
 
 
-## Clean (no glitch)
+## Dec 28: Clean (no glitch)
 150 episodes per run, env seeds 5000-5149. Success rate (95% Wilson interval).
 
 | Mode   | Seed 1             | Seed 2             | Seed 3             | Total           |
@@ -108,7 +108,7 @@ check_run.py (curve, oracle, headline): ALL CHECKS PASSED
 | even   | 78.7% (71.4-84.5%) | 70.7% (62.9-77.4%) | 77.3% (70.0-83.3%) | 340/450 (75.6%) |
 | median | 81.3% (74.3-86.8%) | 69.3% (61.5-76.2%) | 80.7% (73.6-86.2%) | 347/450 (77.1%) |
 
-## Curve, seeds 2 and 3 (black frames, follow-up)
+## Dec 28: Curve, seeds 2 and 3 (black frames, follow-up)
 100 episodes per run, env seeds 3000-3099. Success rate (95% Wilson interval).
 
 Seed 2:
@@ -138,7 +138,7 @@ Seed 3:
 check_run.py (clean, curve23): ALL CHECKS PASSED
 
 
-## Headline: median vs mean (black frames)
+## Dec 30: Headline: median vs mean (black frames)
 3 seeds x 150 paired episodes, env seeds 5000-5149. Exact McNemar.
 
 | Steps | Seed   | mean            | median          | oracle          | only median / only mean | p        |
