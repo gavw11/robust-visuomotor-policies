@@ -1,0 +1,69 @@
+diff --git a/src/lerobot/policies/act/modeling_act.py b/src/lerobot/policies/act/modeling_act.py
+index 4db4cfcb3..55e6f10b2 100644
+--- a/src/lerobot/policies/act/modeling_act.py
++++ b/src/lerobot/policies/act/modeling_act.py
+@@ -28,6 +28,10 @@ from typing import Any
+ import einops
+ import numpy as np
+ import torch
++try:
++    from rvp import RVP
++except ImportError:
++    RVP = None
+ import torch.nn.functional as F  # noqa: N812
+ import torchvision
+ from torch import Tensor, nn
+@@ -112,6 +116,8 @@ class ACTPolicy(PreTrainedPolicy):
+ 
+         if self.config.temporal_ensemble_coeff is not None:
+             actions = self.predict_action_chunk(batch)
++            if RVP is not None and RVP.rule:
++                return RVP.aggregate(self, actions)
+             action = self.temporal_ensembler.update(actions)
+             return action
+ 
+diff --git a/src/lerobot/scripts/lerobot_eval.py b/src/lerobot/scripts/lerobot_eval.py
+index 76026abdf..6dc7b83e3 100644
+--- a/src/lerobot/scripts/lerobot_eval.py
++++ b/src/lerobot/scripts/lerobot_eval.py
+@@ -70,6 +70,11 @@ import numpy as np
+ import torch
+ from termcolor import colored
+ from torch import Tensor, nn
++try:
++    from rvp import RVP
++except ImportError:
++    RVP = None
++
+ from tqdm import trange
+ 
+ from lerobot.configs import FeatureType, PolicyFeature, parser
+@@ -331,11 +336,18 @@ def rollout(
+                     observation["task"] = list(env.call("task"))
+                 except (AttributeError, NotImplementedError):
+                     observation["task"] = [""] * env.num_envs
++            
++            _rvp_clean = None
++            if RVP is not None:
++                observation, _rvp_clean = RVP.corrupt(observation, step)
+ 
+             # Apply environment-specific preprocessing (e.g., IsaaclabArenaProcessorStep for Isaac Lab Arena)
+             observation = env_preprocessor(observation)
+ 
+             observation = preprocessor(observation)
++            if RVP is not None:
++                RVP.set_clean(_rvp_clean, env_preprocessor, preprocessor)
++
+             with torch.inference_mode():
+                 action = transition_to_policy_action(
+                     policy_output_to_transition(policy.select_action(observation))
+@@ -354,6 +366,9 @@ def rollout(
+ 
+             # Apply the next action.
+             observation, reward, terminated, truncated, info = env.step(action_numpy)
++            if RVP is not None:
++                RVP.on_reward(reward)
++
+             if render_callback is not None:
+                 render_callback(env)
+ 
