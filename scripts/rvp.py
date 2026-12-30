@@ -53,7 +53,7 @@ class Hook:
         self.done = []
         if self.out:
             atexit.register(self.save)
-        self.cf = (os.environ.get("RVP_CF") == 1)
+        self.cf = (os.environ.get("RVP_CF") == "1")
         self.clean_batch = None
         self.clean_plans = []
 
@@ -109,7 +109,7 @@ class Hook:
         else:
             clean_actions = actions
         self.clean_plans.append(clean_actions)
-        if len(clean_plans) > 100:
+        if len(self.clean_plans) > 100:
             self.clean_plans.pop(0)
         clean_cands = step_candidates(self.clean_plans)
         ideal = combine(clean_cands, self.rule, bad_k)

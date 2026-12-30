@@ -14,3 +14,7 @@ stages:
   curve:    {seeds: [1], modes: [chunk, mean, even, median], durations: [0, 5, 10, 25, 50, 100, 400], episodes: 100, env_seed: 3000, cf: true}
   oracle:   {seeds: [1], modes: [oracle], durations: [0, 25, 50, 100], episodes: 100, env_seed: 3000, cf: true}
   headline: {seeds: [1, 2, 3], modes: [mean, even, median, oracle], durations: [25, 50], episodes: 150, env_seed: 5000}
+  clean:    {seeds: [1, 2, 3], modes: [mean, even, median], durations: [0], episodes: 150, env_seed: 5000}
+  curve23:  {seeds: [2, 3], modes: [chunk, mean, even, median], durations: [0, 5, 10, 25, 50, 100, 400], episodes: 100, env_seed: 3000, cf: true}
+  errtest:  {seeds: [1], modes: [mean, even, median], durations: [50], episodes: 10, env_seed: 3000, cf: true}
+  error:    {seeds: [1], modes: [mean, even, median], durations: [5, 10, 25, 50, 100, 400], episodes: 100, env_seed: 3000, cf: true}
