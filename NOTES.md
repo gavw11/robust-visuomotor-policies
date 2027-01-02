@@ -175,3 +175,13 @@ Success with a 50-step glitch, by when the glitch starts. Only counts episodes t
 | 150-199 | 71% (45)  | 83% (47)  | 78% (45)  |
 | 200-249 | 77% (47)  | 87% (47)  | 66% (47)  |
 | 250-350 | 95% (108) | 88% (109) | 87% (108) |
+
+## Jan 1: Block gate
+Seed 1, mean rule, 50 episodes per row, environment seed 4000.
+Glitch: gray box (0.5) over the middle half of the image height and width.
+
+| Blocked steps | Success | 95% Wilson interval |
+|---|---|---|
+| 0 | 80.0% (40/50) | 67.0–88.8% |
+| 50 | 46.0% (23/50) | 33.0–59.6% |
+| 400 | 0.0% (0/50) | 0.0–7.1% |

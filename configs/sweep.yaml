@@ -8,6 +8,9 @@ modes:
   even:   {flags: [--policy.temporal_ensemble_coeff=0.01, --policy.n_action_steps=1], rule: even}
   median: {flags: [--policy.temporal_ensemble_coeff=0.01, --policy.n_action_steps=1], rule: median}
   oracle: {flags: [--policy.temporal_ensemble_coeff=0.01, --policy.n_action_steps=1], rule: oracle}
+  simple: {flags: [--policy.temporal_ensemble_coeff=0.01, --policy.n_action_steps=1], rule: simple}
+  jump:   {flags: [--policy.temporal_ensemble_coeff=0.01, --policy.n_action_steps=1], rule: jump}
+  plan:   {flags: [--policy.temporal_ensemble_coeff=0.01, --policy.n_action_steps=1], rule: plan}
 stages:
   baseline: {seeds: [1, 2, 3], modes: [even, median], durations: [0], episodes: 100, env_seed: 1000}
   pilot:    {seeds: [1], modes: [chunk, mean, median], durations: [10, 50, 400], episodes: 50, env_seed: 2000}
@@ -18,3 +21,10 @@ stages:
   curve23:  {seeds: [2, 3], modes: [chunk, mean, even, median], durations: [0, 5, 10, 25, 50, 100, 400], episodes: 100, env_seed: 3000, cf: true}
   errtest:  {seeds: [1], modes: [mean, even, median], durations: [50], episodes: 10, env_seed: 3000, cf: true}
   error:    {seeds: [1], modes: [mean, even, median], durations: [5, 10, 25, 50, 100, 400], episodes: 100, env_seed: 3000, cf: true}
+  gate:        {seeds: [1], modes: [mean], durations: [0, 50, 400], episodes: 50, env_seed: 4000, kind: block}
+  tune:        {seeds: [1], modes: [mean], durations: [0, 25, 50, 100], episodes: 50, env_seed: 3000, plans: true}
+  tune_freeze: {seeds: [1], modes: [mean], durations: [25, 50, 100], episodes: 50, env_seed: 3000, kind: freeze, plans: true}
+  rehearse:    {seeds: [1], modes: [simple, jump, plan], durations: [0, 50], episodes: 50, env_seed: 3000, plans: true}
+  test_block:  {seeds: [1, 2, 3], modes: [mean, median, simple, jump, plan, oracle], durations: [50], episodes: 100, env_seed: 5000, kind: block, cf: true}
+  test_blank:  {seeds: [1, 2, 3], modes: [simple, jump, plan], durations: [0, 25, 50], episodes: 150, env_seed: 5000}
+  test_freeze: {seeds: [1], modes: [mean, median, simple, jump, plan, oracle], durations: [50], episodes: 100, env_seed: 5000, kind: freeze}

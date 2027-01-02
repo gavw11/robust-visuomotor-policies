@@ -12,6 +12,8 @@ st = cfg["stages"][args.stage]
 lr = Path(os.path.expanduser(cfg["lerobot_dir"]))                   
 out = Path("results/runs").resolve() / args.stage
 seeds = args.seeds or st["seeds"]
+kind = st.get("kind", "blank")
+tag = "" if kind == "blank" else f"_{kind}"
 print(args.stage, seeds, st["modes"], st["durations"])
 
 runs = [(seed, mode, d) for seed in seeds for mode in st["modes"] for d in st["durations"]]
@@ -32,14 +34,16 @@ def variables(mode, d, folder):
                RVP_DURATION=str(d),
                RVP_GLITCH_SEED=str(cfg["glitch_seed"]),
                RVP_OUT=str(folder / "rvp.npz"),
-               RVP_CF="1" if st.get("cf") else "0")
+               RVP_CF="1" if st.get("cf") else "0",
+               RVP_KIND=kind,
+               RVP_PLANS="1" if st.get("plans") else "0")
     rule = cfg["modes"][mode]["rule"]
     if rule:
         env["RVP_RULE"] = rule
     return env
 
 for i, (seed, mode, d) in enumerate(runs):
-    folder = out / f"s{seed}_{mode}_d{d}"
+    folder = out / f"s{seed}_{mode}{tag}_d{d}"
     cmd = command(seed, mode, folder)
     env = variables(mode, d, folder)
     if args.dry_run:

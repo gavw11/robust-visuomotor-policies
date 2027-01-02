@@ -2,6 +2,7 @@ import numpy as np
 import torch
 import os
 import atexit
+from detector import freeze_frames, block_frames 
 
 def glitch_mask(step, onsets, duration):
     return (step >= onsets) & (step < onsets + duration)
@@ -56,6 +57,17 @@ class Hook:
         self.cf = (os.environ.get("RVP_CF") == "1")
         self.clean_batch = None
         self.clean_plans = []
+        self.kind = os.environ.get("RVP_KIND") or "blank"
+        self.held = None
+
+    def damage(self, img):                
+        if self.kind == "blank":
+            return blank_frames(img, self.bad)
+        if self.kind == "freeze":
+            return freeze_frames(img, self.bad, self.held)
+        if self.kind == "block":
+            return block_frames(img, self.bad)
+        raise ValueError(f"unknown RVP_KIND {self.kind}")
 
     def corrupt(self, obs, step):   
         if step == 0:
@@ -73,26 +85,29 @@ class Hook:
             print("hook is running, onsets: ", self.onsets)      
             self.cur = {"onset": self.onsets, "glitched": [], "state": [], "reward": [], "share": [], 
                         "action_error": [], "shared": []}
+            print("settings: kind", self.kind, "duration", self.duration, "rule", self.rule, "cf", self.cf)
+            self.held = obs["observation.images.top"].clone()
                      
         mask = glitch_mask(step, self.onsets, self.duration)
         self.bad = torch.from_numpy(mask)
         self.cur["glitched"].append(mask)
         self.cur["state"].append(obs["observation.state"].detach().cpu().numpy())
+        img = obs["observation.images.top"]
+        self.held = torch.where(self.bad[:, None, None, None], self.held, img)
+        seen = self.damage(img) if mask.any() else img
         if not mask.any():
             return obs, None
         clean = dict(obs)
-        img = obs["observation.images.top"]
-        obs["observation.images.top"] = blank_frames(img, self.bad)
-
+        obs["observation.images.top"] = seen
         return obs, clean
 
-    def set_clean(self, clean, envp, prep):   # stage 5
+    def set_clean(self, clean, envp, prep):   
         if clean is None:
             self.clean_batch = None
         else:
             self.clean_batch = prep(envp(clean))
 
-    def aggregate(self, policy, actions):     # stage 3
+    def aggregate(self, policy, actions):   
         self.plans.append(actions)
         self.glitch_flags.append(self.bad.to(actions.device))
         if len(self.plans) > 100:
@@ -143,12 +158,12 @@ class Hook:
         self.done.append(batch)
         self.cur = None
 
-    def save(self):                       # stage 4
+    def save(self):                     
         self.end_batch()
         if not self.out or not self.done:
             return
         arrays = {name: np.concatenate([b[name] for b in self.done], axis=0) for name in self.done[0]}
         np.savez_compressed(self.out, **arrays)
 
-RVP = Hook()                              # the one shared object LeRobot will use
+RVP = Hook()                            
 
