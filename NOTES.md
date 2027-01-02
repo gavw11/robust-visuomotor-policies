@@ -185,3 +185,16 @@ Glitch: gray box (0.5) over the middle half of the image height and width.
 | 0 | 80.0% (40/50) | 67.0–88.8% |
 | 50 | 46.0% (23/50) | 33.0–59.6% |
 | 400 | 0.0% (0/50) | 0.0–7.1% |
+
+## Jan 1: Tuning runs
+Seed 1, mean rule, 50 episodes per row, environment seed 3000.
+
+| Glitch | Steps | Success | 95% Wilson interval |
+|---|---|---|---|
+| None | 0 | 68.0% (34/50) | 54.2–79.2% |
+| Blank | 25 | 58.0% (29/50) | 44.2–70.6% |
+| Blank | 50 | 44.0% (22/50) | 31.2–57.7% |
+| Blank | 100 | 26.0% (13/50) | 15.9–39.6% |
+| Frozen | 25 | 64.0% (32/50) | 50.1–75.9% |
+| Frozen | 50 | 66.0% (33/50) | 52.2–77.6% |
+| Frozen | 100 | 48.0% (24/50) | 34.8–61.5% |

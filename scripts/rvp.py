@@ -3,6 +3,7 @@ import torch
 import os
 import atexit
 from detector import freeze_frames, block_frames 
+from detector import image_stats, simple_flag, small, jump_step, plan_score, plan_flag
 
 def glitch_mask(step, onsets, duration):
     return (step >= onsets) & (step < onsets + duration)
@@ -59,6 +60,15 @@ class Hook:
         self.clean_plans = []
         self.kind = os.environ.get("RVP_KIND") or "blank"
         self.held = None
+        self.save_plans = os.environ.get("RVP_PLANS", "0") == "1"
+        self.prev = None
+        self.simple_now = None
+        self.simple_flags = []
+        self.trusted = None
+        self.jump_now = None
+        self.jump_flags = []
+        self.plan_flags = []
+        self.scores = []
 
     def damage(self, img):                
         if self.kind == "blank":
@@ -85,6 +95,15 @@ class Hook:
             print("hook is running, onsets: ", self.onsets)      
             self.cur = {"onset": self.onsets, "glitched": [], "state": [], "reward": [], "share": [], 
                         "action_error": [], "shared": []}
+            self.prev = None
+            self.simple_flags = []
+            self.trusted = torch.full((n, 12, 16), float("nan"))
+            self.jump_flags = []
+            self.plan_flags = []
+            self.scores = []
+            for name in ("bright", "change", "center", "flagged_simple", "flagged_plan",
+                         "score_plan", "dropped", "plans", "score_jump", "flagged_jump", "pic"):
+                self.cur[name] = []
             print("settings: kind", self.kind, "duration", self.duration, "rule", self.rule, "cf", self.cf)
             self.held = obs["observation.images.top"].clone()
                      
@@ -95,6 +114,20 @@ class Hook:
         img = obs["observation.images.top"]
         self.held = torch.where(self.bad[:, None, None, None], self.held, img)
         seen = self.damage(img) if mask.any() else img
+        bright, change = image_stats(seen, self.prev)
+        self.simple_now = simple_flag(bright, change)
+        self.prev = seen.clone()
+        self.cur["bright"].append(bright.cpu().numpy())
+        self.cur["change"].append(change.cpu().numpy())
+        middle = seen[:, :, seen.shape[2] // 2, seen.shape[3] // 2].mean(1)
+        self.cur["center"].append(middle.cpu().numpy())
+        self.cur["flagged_simple"].append(self.simple_now.cpu().numpy())
+        pic = small(seen)
+        jump, self.jump_now, self.trusted = jump_step(pic, self.trusted, self.simple_now)
+        self.cur["score_jump"].append(jump.cpu().numpy())
+        self.cur["flagged_jump"].append(self.jump_now.cpu().numpy())
+        if self.save_plans:
+            self.cur["pic"].append(pic.cpu().numpy())
         if not mask.any():
             return obs, None
         clean = dict(obs)
@@ -110,13 +143,40 @@ class Hook:
     def aggregate(self, policy, actions):   
         self.plans.append(actions)
         self.glitch_flags.append(self.bad.to(actions.device))
+        self.simple_flags.append(self.simple_now.to(actions.device))
+        self.jump_flags.append(self.jump_now.to(actions.device))
         if len(self.plans) > 100:
             self.plans.pop(0)
             self.glitch_flags.pop(0)
+            self.simple_flags.pop(0)
+            self.jump_flags.pop(0)
+            self.plan_flags.pop(0)
+
+        if self.plan_flags:
+            older = torch.stack(self.plan_flags)
+        else:
+            older = torch.zeros(0, len(actions), dtype=torch.bool, device=actions.device)
+        score = plan_score(self.plans, older)
+        self.scores.append(score)
+        flag = plan_flag(torch.stack(self.scores))
+        self.plan_flags.append(flag)
+        self.cur["score_plan"].append(score.cpu().numpy())
+        self.cur["flagged_plan"].append(flag.cpu().numpy())
+        if self.save_plans:
+            self.cur["plans"].append(actions.cpu().numpy())
         cands = step_candidates(self.plans)
         bad_k = torch.stack(self.glitch_flags)
         self.cur["share"].append(bad_k.float().mean(0).detach().cpu().numpy())
-        real = combine(cands, self.rule, bad_k)
+        if self.rule == "simple":
+            rule, drop = "oracle", torch.stack(self.simple_flags)
+        elif self.rule == "jump":
+            rule, drop = "oracle", torch.stack(self.jump_flags)
+        elif self.rule == "plan":
+            rule, drop = "oracle", torch.stack(self.plan_flags)
+        else:
+            rule, drop = self.rule, bad_k
+        self.cur["dropped"].append(drop.float().mean(0).cpu().numpy())
+        real = combine(cands, rule, drop)
         if not self.cf:
             return real
         if self.clean_batch is not None:
@@ -127,7 +187,7 @@ class Hook:
         if len(self.clean_plans) > 100:
             self.clean_plans.pop(0)
         clean_cands = step_candidates(self.clean_plans)
-        ideal = combine(clean_cands, self.rule, bad_k)
+        ideal = combine(clean_cands, rule, drop)
         err = (real - ideal).abs().mean(-1)
         self.cur["action_error"].append(err.detach().cpu().numpy())
  
