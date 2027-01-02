@@ -2,4 +2,4 @@ results/runs/
 __pycache__/
 *.pyc
 .pytest_cache/
-test_core.py
+tests/
